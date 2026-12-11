@@ -39,3 +39,5 @@ security/*.html
 *.swp
 .DS_Store
 Thumbs.db
+.env.backup*
+.env.*.bak

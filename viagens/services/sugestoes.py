@@ -8,116 +8,88 @@ from viagens.services.geoapify import (
 )
 
 
-def _categoria_por_lugar(lugar, categorias):
-    tipos = lugar.get("categorias") or []
-    melhor = None
-    melhor_tamanho = -1
-
+def _achar_categoria(tipos_do_lugar, categorias):
     for categoria in categorias:
         for prefixo in categoria.lista_geoapify:
-            for tipo in tipos:
-                if tipo == prefixo or tipo.startswith(prefixo + "."):
-                    if len(prefixo) > melhor_tamanho:
-                        melhor = categoria
-                        melhor_tamanho = len(prefixo)
-
-    return melhor
+            for tipo in tipos_do_lugar:
+                if tipo.startswith(prefixo):
+                    return categoria
+    return None
 
 
-def _montar_sugestao(lugar, categoria, saldo):
-    custo = categoria.custo_medio
-    tempo = categoria.tempo_medio_horas
-    return {
-        "nome": lugar["nome"],
-        "endereco": lugar["endereco"],
-        "categoria": categoria.slug,
-        "categoria_nome": categoria.nome,
-        "custo_estimado": custo,
-        "tempo_estimado_horas": tempo,
-        "api_external_id": lugar["api_external_id"],
-        "distancia": lugar.get("distancia"),
-        "cabe_no_orcamento": custo <= saldo,
-    }
-
-
-def _sugestoes_locais(viagem, categorias):
-    base = (
+def _sugestoes_do_banco(viagem, categorias):
+    atracoes = (
         AtracaoViagem.objects.filter(viagem__destino__iexact=viagem.destino)
-        .exclude(viagem_id=viagem.pk)
-        .select_related("categoria")
+        .exclude(viagem=viagem)
+        .filter(categoria__in=categorias)
+        .select_related("categoria")[:20]
     )
-    if categorias:
-        base = base.filter(categoria__in=categorias)
 
     saldo = viagem.saldo_restante
-    vistos = set()
-    sugestoes = []
-
-    for atracao in base[:40]:
-        if atracao.nome in vistos:
-            continue
-        vistos.add(atracao.nome)
-        sugestoes.append(
-            {
-                "nome": atracao.nome,
-                "endereco": atracao.endereco,
-                "categoria": atracao.categoria.slug,
-                "categoria_nome": atracao.categoria.nome,
-                "custo_estimado": atracao.custo_estimado,
-                "tempo_estimado_horas": atracao.tempo_estimado_horas,
-                "api_external_id": atracao.api_external_id,
-                "distancia": None,
-                "cabe_no_orcamento": atracao.custo_estimado <= saldo,
-            }
-        )
-
-    return sugestoes
+    return [
+        {
+            "nome": atracao.nome,
+            "endereco": atracao.endereco,
+            "categoria": atracao.categoria.slug,
+            "categoria_nome": atracao.categoria.nome,
+            "custo_estimado": atracao.custo_estimado,
+            "tempo_estimado_horas": atracao.tempo_estimado_horas,
+            "api_external_id": atracao.api_external_id,
+            "cabe_no_orcamento": atracao.custo_estimado <= saldo,
+        }
+        for atracao in atracoes
+    ]
 
 
-def obter_sugestoes(viagem, slugs=None, raio_m=None, limite=20):
+def obter_sugestoes(viagem, slugs=None):
     categorias = list(Categoria.objects.all())
     if slugs:
         categorias = [c for c in categorias if c.slug in slugs]
 
     if not categorias:
-        return {"fonte": "local", "sugestoes": [], "aviso": "Nenhuma categoria selecionada."}
+        return {"fonte": "local", "sugestoes": [], "aviso": ""}
 
     try:
-        if viagem.destino_lat is None or viagem.destino_lon is None:
+        if viagem.destino_lat is None:
             local = geocodificar(viagem.destino)
             viagem.destino_lat = local["lat"]
             viagem.destino_lon = local["lon"]
-            viagem.save(update_fields=["destino_lat", "destino_lon"])
+            viagem.save()
 
         tipos = []
         for categoria in categorias:
             tipos.extend(categoria.lista_geoapify)
 
-        lugares = buscar_lugares(
-            viagem.destino_lat, viagem.destino_lon, tipos, raio_m=raio_m, limite=limite
-        )
+        lugares = buscar_lugares(viagem.destino_lat, viagem.destino_lon, tipos)
     except ErroServicoExterno as erro:
         return {
             "fonte": "local",
-            "sugestoes": _sugestoes_locais(viagem, categorias),
+            "sugestoes": _sugestoes_do_banco(viagem, categorias),
             "aviso": str(erro),
         }
 
     saldo = viagem.saldo_restante
-    ja_salvos = set(
-        viagem.atracoes.exclude(api_external_id="").values_list("api_external_id", flat=True)
-    )
+    ja_no_roteiro = set(viagem.atracoes.values_list("api_external_id", flat=True))
 
     sugestoes = []
     for lugar in lugares:
-        if lugar["api_external_id"] and lugar["api_external_id"] in ja_salvos:
+        if lugar["api_external_id"] in ja_no_roteiro:
             continue
-        categoria = _categoria_por_lugar(lugar, categorias)
+        categoria = _achar_categoria(lugar["categorias"], categorias)
         if categoria is None:
             continue
-        sugestoes.append(_montar_sugestao(lugar, categoria, saldo))
-
-    sugestoes.sort(key=lambda s: (s["distancia"] is None, s["distancia"] or 0))
+        sugestoes.append(
+            {
+                "nome": lugar["nome"],
+                "endereco": lugar["endereco"],
+                "categoria": categoria.slug,
+                "categoria_nome": categoria.nome,
+                "custo_estimado": categoria.custo_medio,
+                "tempo_estimado_horas": categoria.tempo_medio_horas,
+                "api_external_id": lugar["api_external_id"],
+                "cabe_no_orcamento": categoria.custo_medio <= saldo,
+            }
+        )
 
     return {"fonte": "externa", "sugestoes": sugestoes, "aviso": ""}
 

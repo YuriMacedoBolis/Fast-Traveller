@@ -10,7 +10,7 @@
 
       <form method="post" novalidate>
         {% csrf_token %}
-        {% for campo in form %}
+        {% for campo in formulario %}
           {% include "partials/_campo.html" with campo=campo %}
         {% endfor %}
         <div class="form-acoes">

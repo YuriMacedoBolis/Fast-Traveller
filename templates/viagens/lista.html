@@ -18,9 +18,18 @@
   </div>
 
   <form class="barra-busca" method="get">
-    {% include "partials/_campo.html" with campo=busca.destino %}
-    {% include "partials/_campo.html" with campo=busca.data_inicio_apos %}
-    {% include "partials/_campo.html" with campo=busca.orcamento_min %}
+    <div class="campo">
+      <label for="destino">Destino</label>
+      <input type="text" id="destino" name="destino" value="{{ destino }}" placeholder="Buscar por destino">
+    </div>
+    <div class="campo">
+      <label for="data_apos">A partir de</label>
+      <input type="date" id="data_apos" name="data_apos" value="{{ data_apos }}">
+    </div>
+    <div class="campo">
+      <label for="orcamento_min">Orçamento mínimo</label>
+      <input type="number" id="orcamento_min" name="orcamento_min" value="{{ orcamento_min }}" step="0.01" min="0" placeholder="0,00">
+    </div>
     <div class="barra-busca__acoes">
       <button type="submit" class="btn btn--primario">Buscar</button>
       {% if tem_filtro %}
@@ -65,6 +74,8 @@
           </p>
 
           <div class="cartao-acoes">
+            <a class="btn btn--acao" href="{% url 'viagens:detalhe' viagem.pk %}">Abrir roteiro</a>
+            <a class="btn btn--secundario" href="{% url 'viagens:relatorio' viagem.pk %}">Relatório</a>
             <a class="btn btn--secundario" href="{% url 'viagens:editar' viagem.pk %}">Editar</a>
             <a class="btn btn--secundario" href="{% url 'viagens:excluir' viagem.pk %}">Excluir</a>
           </div>
@@ -79,7 +90,7 @@
         <p class="legenda">Nenhuma viagem corresponde aos filtros informados.</p>
         <a class="btn btn--secundario" href="{% url 'viagens:lista' %}">Limpar busca</a>
       {% else %}
-        <h2>Sua proxima viagem comeca aqui</h2>
+        <h2>Sua próxima viagem começa aqui</h2>
         <p class="legenda">Cadastre um destino, informe seu orçamento e monte o roteiro.</p>
         <a class="btn btn--acao" href="{% url 'viagens:nova' %}">Criar primeira viagem</a>
       {% endif %}

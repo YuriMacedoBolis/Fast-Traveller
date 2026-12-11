@@ -8,10 +8,10 @@
       <h1>Excluir viagem</h1>
       <p>
         Tem certeza que deseja excluir a viagem para
-        <strong>{{ object.destino }}</strong>?
+        <strong>{{ viagem.destino }}</strong>?
       </p>
       <p class="legenda">
-        As {{ object.atracoes.count }} atraç{{ object.atracoes.count|pluralize:"ão,ões" }}
+        As {{ viagem.atracoes.count }} atraç{{ viagem.atracoes.count|pluralize:"ão,ões" }}
         do roteiro tambem serao removidas. Esta acao nao pode ser desfeita.
       </p>
 

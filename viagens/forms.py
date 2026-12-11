@@ -41,20 +41,3 @@ class ViagemForm(forms.ModelForm):
         return orcamento
 
 
-class BuscaViagemForm(forms.Form):
-    destino = forms.CharField(
-        required=False,
-        label="Destino",
-        widget=forms.TextInput(attrs={"placeholder": "Buscar por destino"}),
-    )
-    data_inicio_apos = forms.DateField(
-        required=False,
-        label="A partir de",
-        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-    )
-    orcamento_min = forms.DecimalField(
-        required=False,
-        label="Orçamento mínimo",
-        min_value=0,
-        widget=forms.NumberInput(attrs={"step": "0.01", "placeholder": "0,00"}),
-    )

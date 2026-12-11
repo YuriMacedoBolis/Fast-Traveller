@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block titulo %}Relatório &middot; {{ viagem.destino }}{% endblock %}
+
+{% block conteudo %}
+  <a class="link-voltar no-print" href="{% url 'viagens:detalhe' viagem.pk %}">&larr; Voltar ao roteiro</a>
+
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>Relatório do roteiro</h1>
+      <p class="legenda">
+        {{ viagem.destino }} &middot; {{ viagem.data_inicio|date:"d/m/Y" }} &middot;
+        {{ viagem.duracao_dias }} dia{{ viagem.duracao_dias|pluralize }}
+      </p>
+    </div>
+    <div class="cartao-acoes no-print">
+      <button type="button" class="btn btn--primario" onclick="window.print()">Imprimir / PDF</button>
+      <a class="btn btn--acao" href="{% url 'viagens:relatorio_csv' viagem.pk %}">Exportar CSV</a>
+    </div>
+  </div>
+
+  <section class="painel-resumo">
+    <div class="resumo-item">
+      <span class="dado__rotulo">Orçamento</span>
+      <span class="dado__valor">R$ {{ dados.orcamento_total|floatformat:2 }}</span>
+    </div>
+    <div class="resumo-item">
+      <span class="dado__rotulo">Custo estimado</span>
+      <span class="dado__valor">R$ {{ dados.custo_total_estimado|floatformat:2 }}</span>
+    </div>
+    <div class="resumo-item">
+      <span class="dado__rotulo">Saldo restante</span>
+      <span class="dado__valor {% if dados.saldo_restante < 0 %}texto-alerta{% else %}texto-sucesso{% endif %}">
+        R$ {{ dados.saldo_restante|floatformat:2 }}
+      </span>
+    </div>
+    <div class="resumo-item">
+      <span class="dado__rotulo">Atrações</span>
+      <span class="dado__valor">{{ dados.total_atracoes }}</span>
+    </div>
+  </section>
+
+  <section class="cartao">
+    <h2>Gastos por categoria</h2>
+    {% if linhas %}
+      {% for linha in linhas %}
+        <div class="barra-linha">
+          <div class="barra-linha__topo">
+            <span>{{ linha.nome }}</span>
+            <span>R$ {{ linha.valor|floatformat:2 }} ({{ linha.percentual }}%)</span>
+          </div>
+          <div class="barra"><div class="barra__preenchida" style="width: {{ linha.percentual }}%"></div></div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="legenda">Nenhuma atração no roteiro ainda.</p>
+    {% endif %}
+  </section>
+
+  <section class="cartao">
+    <h2>Atrações do roteiro</h2>
+    {% if atracoes %}
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Atração</th>
+            <th>Categoria</th>
+            <th>Custo</th>
+            <th>Tempo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for atracao in atracoes %}
+            <tr>
+              <td>{{ atracao.nome }}</td>
+              <td>{{ atracao.categoria.nome }}</td>
+              <td>R$ {{ atracao.custo_estimado|floatformat:2 }}</td>
+              <td>{{ atracao.tempo_estimado_horas|floatformat:1 }} h</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="2">Total</th>
+            <th>R$ {{ viagem.custo_total_estimado|floatformat:2 }}</th>
+            <th>{{ viagem.tempo_total_estimado|floatformat:1 }} h</th>
+          </tr>
+        </tfoot>
+      </table>
+    {% else %}
+      <p class="legenda">Adicione atrações ao roteiro para gerar o relatório completo.</p>
+    {% endif %}
+  </section>
+{% endblock %}

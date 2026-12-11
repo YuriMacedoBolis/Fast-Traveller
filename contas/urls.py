@@ -1,9 +1,9 @@
 from django.urls import path
 
-from contas.views import CadastroView, EntrarView, SairView
+from contas.views import EntrarView, SairView, cadastro
 
 urlpatterns = [
     path("login/", EntrarView.as_view(), name="login"),
     path("logout/", SairView.as_view(), name="logout"),
-    path("cadastro/", CadastroView.as_view(), name="cadastro"),
+    path("cadastro/", cadastro, name="cadastro"),
 ]

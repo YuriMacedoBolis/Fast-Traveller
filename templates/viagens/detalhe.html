@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ viagem.destino }} &middot; fast Traveller{% endblock %}
+
+{% block conteudo %}
+  <a class="link-voltar" href="{% url 'viagens:lista' %}">&larr; Minhas viagens</a>
+
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>{{ viagem.destino }}</h1>
+      <p class="legenda">
+        {{ viagem.data_inicio|date:"d/m/Y" }} &middot;
+        {{ viagem.duracao_dias }} dia{{ viagem.duracao_dias|pluralize }}
+      </p>
+    </div>
+    <div class="cartao-acoes">
+      <a class="btn btn--primario" href="{% url 'viagens:relatorio' viagem.pk %}">Relatório</a>
+      <a class="btn btn--secundario" href="{% url 'viagens:editar' viagem.pk %}">Editar</a>
+    </div>
+  </div>
+
+  <section class="painel-resumo">
+    <div class="resumo-item">
+      <span class="dado__rotulo">Orçamento</span>
+      <span class="dado__valor">R$ {{ viagem.orcamento_total|floatformat:2 }}</span>
+    </div>
+    <div class="resumo-item">
+      <span class="dado__rotulo">Custo estimado</span>
+      <span class="dado__valor">R$ {{ viagem.custo_total_estimado|floatformat:2 }}</span>
+    </div>
+    <div class="resumo-item">
+      <span class="dado__rotulo">Saldo</span>
+      <span class="dado__valor {% if viagem.saldo_restante < 0 %}texto-alerta{% else %}texto-sucesso{% endif %}">
+        R$ {{ viagem.saldo_restante|floatformat:2 }}
+      </span>
+    </div>
+    <div class="resumo-item">
+      <span class="dado__rotulo">Tempo total</span>
+      <span class="dado__valor">{{ viagem.tempo_total_estimado|floatformat:1 }} h</span>
+    </div>
+  </section>
+
+  <div class="colunas">
+    <section>
+      <h2>Meu roteiro</h2>
+      {% if atracoes %}
+        <ul class="lista-atracoes">
+          {% for atracao in atracoes %}
+            <li class="cartao cartao-atracao">
+              <div>
+                <strong>{{ atracao.nome }}</strong>
+                <span class="etiqueta etiqueta--azul">{{ atracao.categoria.nome }}</span>
+                {% if atracao.endereco %}<p class="legenda">{{ atracao.endereco }}</p>{% endif %}
+                <p class="legenda">
+                  R$ {{ atracao.custo_estimado|floatformat:2 }} &middot;
+                  {{ atracao.tempo_estimado_horas|floatformat:1 }} h
+                </p>
+              </div>
+              <form method="post" action="{% url 'viagens:remover_atracao' viagem.pk atracao.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--perigo">Remover</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="vazio">
+          <span class="vazio__icone">&#128205;</span>
+          <h3>Roteiro vazio</h3>
+          <p class="legenda">Escolha atrações na lista ao lado para montar seu roteiro.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>Sugestões para {{ viagem.destino }}</h2>
+
+      <form class="filtro-categorias" method="get">
+        {% for categoria in categorias %}
+          <label class="chip">
+            <input type="checkbox" name="categoria" value="{{ categoria.slug }}"
+                   {% if categoria.slug in selecionadas %}checked{% endif %}>
+            {{ categoria.nome }}
+          </label>
+        {% endfor %}
+        <button type="submit" class="btn btn--primario">Filtrar</button>
+      </form>
+
+      {% if fonte == "externa" %}
+        <p class="legenda">Resultados da API Geoapify.</p>
+      {% elif aviso %}
+        <div class="alerta alerta--atencao">
+          {{ aviso }} Mostrando atrações já cadastradas para este destino.
+        </div>
+      {% endif %}
+
+      {% if sugestoes %}
+        <ul class="lista-atracoes">
+          {% for sugestao in sugestoes %}
+            <li class="cartao cartao-atracao">
+              <div>
+                <strong>{{ sugestao.nome }}</strong>
+                <span class="etiqueta etiqueta--azul">{{ sugestao.categoria_nome }}</span>
+                {% if not sugestao.cabe_no_orcamento %}
+                  <span class="etiqueta etiqueta--vermelha">Acima do saldo</span>
+                {% endif %}
+                {% if sugestao.endereco %}<p class="legenda">{{ sugestao.endereco }}</p>{% endif %}
+                <p class="legenda">
+                  R$ {{ sugestao.custo_estimado|floatformat:2 }} &middot;
+                  {{ sugestao.tempo_estimado_horas|floatformat:1 }} h (estimado)
+                </p>
+              </div>
+              <form method="post" action="{% url 'viagens:adicionar_atracao' viagem.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="nome" value="{{ sugestao.nome }}">
+                <input type="hidden" name="endereco" value="{{ sugestao.endereco }}">
+                <input type="hidden" name="categoria" value="{{ sugestao.categoria }}">
+                <input type="hidden" name="custo_estimado" value="{{ sugestao.custo_estimado }}">
+                <input type="hidden" name="tempo_estimado_horas" value="{{ sugestao.tempo_estimado_horas }}">
+                <input type="hidden" name="api_external_id" value="{{ sugestao.api_external_id }}">
+                <button type="submit" class="btn btn--acao">Adicionar</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="vazio">
+          <span class="vazio__icone">&#128269;</span>
+          <h3>Nenhuma sugestão</h3>
+          <p class="legenda">Tente outras categorias para este destino.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

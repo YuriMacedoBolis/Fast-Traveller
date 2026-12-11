@@ -1,33 +1,28 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.views import LoginView, LogoutView
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
-from django.views.generic import CreateView
 
 from contas.forms import CadastroForm
 
 
-class CadastroView(CreateView):
-    form_class = CadastroForm
-    template_name = "contas/cadastro.html"
-    success_url = reverse_lazy("viagens:lista")
+def cadastro(request):
+    if request.user.is_authenticated:
+        return redirect("viagens:lista")
 
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            from django.shortcuts import redirect
-
+    if request.method == "POST":
+        formulario = CadastroForm(request.POST)
+        if formulario.is_valid():
+            usuario = formulario.save()
+            login(request, usuario)
+            messages.success(request, "Conta criada! Bem-vindo ao fast Traveller.")
             return redirect("viagens:lista")
-        return super().dispatch(request, *args, **kwargs)
+        messages.error(request, "Confira os campos destacados abaixo.")
+    else:
+        formulario = CadastroForm()
 
-    def form_valid(self, form):
-        resposta = super().form_valid(form)
-        login(self.request, self.object)
-        messages.success(self.request, "Conta criada! Bem-vindo ao fast Traveller.")
-        return resposta
-
-    def form_invalid(self, form):
-        messages.error(self.request, "Confira os campos destacados abaixo.")
-        return super().form_invalid(form)
+    return render(request, "contas/cadastro.html", {"formulario": formulario})
 
 
 class EntrarView(LoginView):

@@ -106,26 +106,15 @@ class ViagemViewSet(viewsets.ModelViewSet):
         responses=SugestoesRespostaSerializer,
         parameters=[
             OpenApiParameter("categorias", str, description="Slugs separados por vírgula."),
-            OpenApiParameter("raio", int, description="Raio da busca em metros."),
         ],
     )
     @action(detail=True, methods=["get"], url_path="sugestoes")
     def sugestoes(self, request, pk=None):
         viagem = self.get_object()
-
         slugs = [s for s in (request.query_params.get("categorias") or "").split(",") if s]
 
-        raio = request.query_params.get("raio")
         try:
-            raio = int(raio) if raio else None
-        except ValueError:
-            return Response(
-                {"detail": "O raio deve ser um número inteiro."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            dados = obter_sugestoes(viagem, slugs=slugs, raio_m=raio)
+            dados = obter_sugestoes(viagem, slugs=slugs)
         except DestinoNaoEncontrado as erro:
             return Response({"detail": str(erro)}, status=status.HTTP_400_BAD_REQUEST)
 
