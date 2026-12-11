@@ -2,7 +2,7 @@
 
 ## Atores
 * **Viajante / Turista:** Usuário do sistema que cadastra preferências, planeja e salva roteiros de viagem.
-* **Sistema Explicito / API Externa:** Serviço terceiro de geolocalização e locais/atrações (ex: Google Places API / TripAdvisor).
+* **Sistema Explicito / API Externa:** Serviço terceiro de geolocalização e locais/atrações (Geoapify Places API).
 
 ---
 

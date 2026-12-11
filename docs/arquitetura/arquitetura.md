@@ -12,7 +12,7 @@ A aplicação **fast Traveller** segue a arquitetura padrão em camadas do frame
 * **Camada de Aplicação e Negócio (Backend / Views & Controllers):**
   * Desenvolvida em **Python 3.x** e **Django**.
   * **Views do Django / Endpoints DRF:** Gerenciam as requisições HTTP, autenticação de sessão/tokens, validações de entrada e renderização de respostas (HTML ou JSON).
-  * **Módulo de Integração Externa:** Serviço responsável por realizar chamadas HTTP seguras à API de terceiros (ex: Google Places API / TripAdvisor API), lidando com limites de requisição, timeouts e tratamento de erros.
+  * **Módulo de Integração Externa:** Serviço responsável por realizar chamadas HTTP seguras à API de terceiros (Geoapify Places API), lidando com limites de requisição, timeouts e tratamento de erros.
   * **Módulo de Regras de Negócio:** Algoritmo que filtra e ordena as atrações com base no tempo disponível e orçamento do viajante.
 
 * **Camada de Persistência e Dados (Models & Banco de Dados):**
@@ -34,4 +34,4 @@ A aplicação **fast Traveller** segue a arquitetura padrão em camadas do frame
 4. A **API Externa** retorna uma lista de atrações no formato JSON.
 5. O **Módulo de Regras de Negócio** filtra as opções para que caibam no orçamento e tempo do usuário.
 6. O **Django ORM** persiste o roteiro gerado no **Banco de Dados Relacional**.
-7. O sistema retorna o roteiro montado na tela do usuário e disponibiliza o dado para consulta na **API REST própria** em `/api/v1/roteiros/`.
+7. O sistema retorna o roteiro montado na tela do usuário e disponibiliza o dado para consulta na **API REST própria** em `/api/v1/viagens/`.

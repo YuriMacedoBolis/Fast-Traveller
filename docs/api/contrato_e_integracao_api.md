@@ -290,9 +290,25 @@ O relatório poderá apresentar:
 
 ## 3. API Externa Selecionada
 
-### Google Places API
+### Geoapify Places API
 
-A API externa inicialmente selecionada para o projeto é a **Google Places API**, podendo ser utilizada a **OpenStreetMap Overpass API** como alternativa de menor custo.
+> **Registro de alteração de escopo (Fase 2).**
+> Na Fase 1, a API externa prevista era a **Google Places API**. Durante a
+> implementação, a escolha foi alterada para a **Geoapify Places API**.
+>
+> **Motivo:** a Google Places API exige o cadastro de um cartão de crédito para a
+> emissão da chave, mesmo dentro da cota gratuita, o que inviabilizou seu uso no
+> contexto deste trabalho acadêmico. A Geoapify oferece um plano gratuito de 3.000
+> requisições por dia sem exigência de cartão, e expõe os mesmos dados necessários
+> ao projeto (pontos de interesse por categoria e por raio geográfico), uma vez que
+> ambas se apoiam em bases de dados de locais equivalentes.
+>
+> **Impacto:** nenhuma alteração nos casos de uso, no modelo de dados ou nos
+> endpoints da API própria. A mudança ficou restrita à camada de integração
+> (`viagens/services/geoapify.py`), exatamente como previsto na arquitetura, que
+> isola o serviço externo em um módulo dedicado.
+
+A API externa utilizada pelo projeto é a **Geoapify Places API**.
 
 A integração terá como objetivo buscar pontos de interesse reais existentes no destino escolhido pelo usuário.
 
@@ -345,26 +361,56 @@ O sistema poderá então processar esses dados e apresentá-los ao usuário como
 
 # 5. Endpoint Externo Consumido
 
-Para a integração inicial com o Google Places API será utilizado o endpoint de busca por texto.
+A integração consome **dois endpoints** da Geoapify, em sequência.
+
+### 5.1 Geocodificação do destino
+
+Converte o destino digitado pelo usuário (texto) em coordenadas geográficas.
 
 ```http
-GET https://maps.googleapis.com/maps/api/place/textsearch/json
+GET https://api.geoapify.com/v1/geocode/search
 ```
 
-### Parâmetros enviados
+| Parâmetro | Descrição | Exemplo |
+| --------- | --------- | ------- |
+| `text`    | Destino informado pelo usuário | `Rio de Janeiro` |
+| `type`    | Tipo de local procurado | `city` |
+| `filter`  | Restrição por país | `countrycode:br` |
+| `lang`    | Idioma da resposta | `pt` |
+| `limit`   | Quantidade de resultados | `1` |
 
-| Parâmetro | Descrição                             | Exemplo                 |
-| --------- | ------------------------------------- | ----------------------- |
-| `query`   | Texto utilizado para realizar a busca | `museus em São Paulo`   |
-| `key`     | Chave de autenticação da API          | `GOOGLE_PLACES_API_KEY` |
+### 5.2 Busca de pontos de interesse
 
-### Exemplo de requisição conceitual
+Busca locais por categoria, em um raio a partir das coordenadas obtidas.
 
 ```http
-GET https://maps.googleapis.com/maps/api/place/textsearch/json?query=museus+em+São+Paulo&key=GOOGLE_PLACES_API_KEY
+GET https://api.geoapify.com/v2/places
 ```
 
-A requisição será realizada pelo **backend**, e não diretamente pelo frontend.
+| Parâmetro    | Descrição | Exemplo |
+| ------------ | --------- | ------- |
+| `categories` | Categorias da Geoapify | `entertainment.museum,leisure.park` |
+| `filter`     | Área de busca (círculo) | `circle:-43.17,-22.90,5000` |
+| `bias`       | Prioriza resultados próximos | `proximity:-43.17,-22.90` |
+| `limit`      | Quantidade máxima de resultados | `20` |
+| `lang`       | Idioma da resposta | `pt` |
+
+### Autenticação
+
+A chave é enviada no **cabeçalho HTTP** `x-api-key`, e não na query string:
+
+```http
+GET /v2/places?categories=entertainment.museum&... HTTP/1.1
+Host: api.geoapify.com
+x-api-key: <GEOAPIFY_API_KEY>
+```
+
+**Justificativa:** chaves enviadas na query string são registradas em logs de
+servidor, de proxy e no histórico do navegador. O envio por cabeçalho evita essa
+exposição.
+
+As requisições são realizadas pelo **backend**, nunca pelo frontend, de modo que a
+chave jamais trafega até o navegador do usuário.
 
 ---
 
@@ -412,7 +458,7 @@ O fluxo básico da integração será:
            │ de interesse
            ▼
 ┌─────────────────────┐
-│   Google Places     │
+│  Geoapify Places    │
 │        API          │
 └──────────┬──────────┘
            │
@@ -544,7 +590,7 @@ A chave não deverá ser:
 Será utilizada uma variável de ambiente:
 
 ```text
-GOOGLE_PLACES_API_KEY
+GEOAPIFY_API_KEY
 ```
 
 Em ambiente de desenvolvimento, a variável poderá ser armazenada em um arquivo `.env`, desde que esse arquivo esteja incluído no `.gitignore`.
@@ -552,7 +598,7 @@ Em ambiente de desenvolvimento, a variável poderá ser armazenada em um arquivo
 ### Exemplo
 
 ```env
-GOOGLE_PLACES_API_KEY=sua_chave_aqui
+GEOAPIFY_API_KEY=sua_chave_aqui
 ```
 
 No ambiente de produção, a variável deverá ser configurada diretamente no serviço de hospedagem.
@@ -673,10 +719,17 @@ Por isso, a arquitetura prevê:
 
 # 15. Referência da API
 
-Documentação oficial da Google Places API:
+Documentação oficial da Geoapify:
 
 ```text
-https://developers.google.com/maps/documentation/places/web-service/overview
+https://apidocs.geoapify.com/docs/places/
+https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/
+```
+
+Lista oficial de categorias de lugares utilizadas no mapeamento:
+
+```text
+https://apidocs.geoapify.com/docs/places/#categories
 ```
 
 A documentação deverá ser consultada durante a implementação para verificar os parâmetros, limites, custos, autenticação e versões disponíveis da API utilizada.

@@ -17,7 +17,7 @@ O desenvolvimento do **fast Traveller** adota metodologias ágeis (Scrum adaptad
 | :--- | :--- | :--- | :--- |
 | **Sprint 1** | Fase 1 - Concepção | Documentação, Arquitetura e Protótipos | Visão geral, Requisitos, Modelo ER, Contrato da API, Protótipos e Backlog. |
 | **Sprint 2** | Fase 2 - Base & Auth | Setup do Projeto e Autenticação | Configuração do Django, modelos de dados, fluxo de login/cadastro e layout base. |
-| **Sprint 3** | Fase 2 - Core & API | Cadastro de Viagens e Integração | Formulário de preferências, integração com Google Places API e geração do roteiro. |
+| **Sprint 3** | Fase 2 - Core & API | Cadastro de Viagens e Integração | Formulário de preferências, integração com a Geoapify Places API e geração do roteiro. |
 | **Sprint 4** | Fase 2 - Finalização | Relatórios, Testes e Deploy | Dashboard de gastos por categoria, testes unitários, documentação final e deploy no Render. |
 
 ---

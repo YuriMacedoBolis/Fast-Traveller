@@ -8,9 +8,24 @@
 
 **Turma / Semestre:** 2026.2
 
-**Professor(a):** Felipe Pires
+**Professor:** Felippe Pires Ferreira
 
-**Status do projeto:** Protótipo / Em desenvolvimento — Entrega 1 Concluída
+**Status do projeto:** Fase 2 — aplicação funcional, com API REST própria, integração
+externa ativa, testes automatizados e análise de segurança executada.
+
+---
+
+## Links da entrega
+
+| Item | Endereço |
+| :--- | :--- |
+| Aplicação publicada | _a preencher após a publicação_ |
+| Documentação da API (Swagger) | _a preencher_ `/api/docs/` |
+| Documentação da API (Redoc) | _a preencher_ `/api/redoc/` |
+| Esquema OpenAPI | _a preencher_ `/api/schema/` |
+| Relatórios de segurança | [`docs/seguranca/`](docs/seguranca/) |
+
+**Conta de demonstração:** usuário `demo`, senha `demo12345`.
 
 ---
 
@@ -159,7 +174,7 @@ Os protótipos e especificações visuais podem ser consultados em:
 | **API REST**                         | Django REST Framework    | Compatível com Django 5.x |
 | **Banco de dados — desenvolvimento** | SQLite                   | 3.x                       |
 | **Banco de dados — produção**        | PostgreSQL               | 16+                       |
-| **API externa**                      | Google Places API        | Conforme versão utilizada |
+| **API externa**                      | Geoapify Places API      | v1 (geocoding) / v2 (places) |
 | **Controle de versão**               | Git                      | —                         |
 | **Repositório**                      | GitHub                   | —                         |
 | **Editor**                           | Visual Studio Code       | —                         |
@@ -201,8 +216,8 @@ A aplicação é organizada em camadas, permitindo separar a apresentação, as 
        ▼           ▼
 ┌────────────┐ ┌─────────────────┐
 │  Banco de  │ │  API Externa    │
-│   Dados    │ │ Google Places    │
-│            │ │      API         │
+│   Dados    │ │    Geoapify      │
+│            │ │   Places API     │
 └────────────┘ └─────────────────┘
        │
        ▼
@@ -232,7 +247,7 @@ Django / REST API
    │
    │ consulta
    ▼
-Google Places API
+Geoapify Places API
    │
    │ retorna atrações
    ▼
@@ -268,7 +283,7 @@ Frontend
 Backend Django
     │
     ▼
-Google Places API
+Geoapify Places API
 ```
 
 Essa abordagem evita a exposição das credenciais e permite que o backend controle o tratamento dos dados recebidos.
@@ -288,10 +303,10 @@ Consultas repetidas poderão ser armazenadas temporariamente para reduzir:
 
 #### Variáveis de ambiente
 
-A chave da API externa será armazenada por meio da variável:
+A chave da API externa é armazenada por meio da variável:
 
 ```text
-GOOGLE_PLACES_API_KEY
+GEOAPIFY_API_KEY
 ```
 
 A chave não deverá ser armazenada diretamente no código-fonte ou versionada no GitHub.
@@ -432,8 +447,8 @@ A estrutura planejada do projeto é:
 | `apps/`                | Aplicações e módulos do sistema            |
 | `templates/`           | Templates HTML                             |
 | `static/`              | Arquivos CSS, JavaScript e imagens         |
-| `docs/visao-geral/`    | Visão geral e escopo                       |
-| `docs/requisitos/`     | Requisitos e regras de negócio             |
+| `docs/visao/`          | Documento de visão e escopo                |
+| `docs/casos-de-uso/`   | Especificação de casos de uso (UC01–UC04)  |
 | `docs/banco-de-dados/` | Modelo e diagramas do banco                |
 | `docs/api/`            | Contrato da API e integração externa       |
 | `docs/prototipos/`     | Protótipos e identidade visual             |
@@ -443,15 +458,12 @@ A estrutura planejada do projeto é:
 
 ## 7. Participantes
 
-| Nome                   | Matrícula | Função no projeto             |
-| :--------------------- | :-------- | :---------------------------- |
-| [Nome completo]        | [0000000] | Coordenação / Desenvolvimento |
-| [Nome do integrante 2] | [0000000] | Backend / Banco de dados      |
-| [Nome do integrante 3] | [0000000] | Frontend / Interface          |
-| [Nome do integrante 4] | [0000000] | Documentação / Testes         |
-| [Nome do integrante 5] | [0000000] | Análise / Planejamento        |
+| Nome            | Matrícula   | Função no projeto                          |
+| :-------------- | :---------- | :----------------------------------------- |
+| Yuri Macedo Bolis | [MATRÍCULA] | Backend, API REST e integração externa     |
+| Vinicius Machado  | [MATRÍCULA] | Front-end, relatório, deploy e segurança   |
 
-**Professor(a) responsável:** [Nome do(a) professor(a)]
+**Professor responsável:** Felippe Pires Ferreira
 
 ---
 
@@ -471,7 +483,7 @@ Antes de executar o projeto, é necessário possuir:
 ### 8.1 Clonar o repositório
 
 ```bash
-git clone https://github.com/[seu-usuario]/fast-traveller.git
+git clone https://github.com/YuriMacedoBolis/Fast-Traveller.git
 cd fast-traveller
 ```
 
@@ -541,21 +553,35 @@ O projeto utiliza variáveis de ambiente para armazenar configurações e inform
 
 ### Variáveis previstas
 
-| Variável                | Obrigatória | Descrição                        | Exemplo                       |
-| :---------------------- | :---------: | :------------------------------- | :---------------------------- |
-| `SECRET_KEY`            |     Sim     | Chave de segurança do Django     | `django-insecure-chave-local` |
-| `DEBUG`                 |     Sim     | Ativa/desativa modo de depuração | `True`                        |
-| `DATABASE_URL`          |     Não     | URL de conexão do banco          | `sqlite:///db.sqlite3`        |
-| `GOOGLE_PLACES_API_KEY` |     Sim     | Chave da API do Google Places    | `sua-chave-aqui`              |
+| Variável | Obrigatória | Descrição | Exemplo |
+| :--- | :---: | :--- | :--- |
+| `DJANGO_SECRET_KEY` | Em produção | Chave de segurança do Django. Em desenvolvimento é gerada automaticamente. | `(valor secreto)` |
+| `DJANGO_DEBUG` | Não | Ativa o modo de depuração. Padrão: `False`. | `True` |
+| `DJANGO_ALLOWED_HOSTS` | Em produção | Domínios autorizados, separados por vírgula. | `fasttraveller.onrender.com` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Em produção | Origens confiáveis para CSRF. | `https://fasttraveller.onrender.com` |
+| `DATABASE_URL` | Não | URL do banco. Vazio usa SQLite local. | `postgresql://usuario:senha@host:5432/postgres` |
+| `GEOAPIFY_API_KEY` | Sim | Chave da API Geoapify. | `(valor secreto)` |
+| `GEOAPIFY_TIMEOUT` | Não | Tempo limite das chamadas, em segundos. Padrão: `5`. | `5` |
+| `GEOAPIFY_CACHE_TTL` | Não | Validade do cache, em segundos. Padrão: `86400` (24 h). | `86400` |
+| `GEOAPIFY_RAIO_PADRAO_M` | Não | Raio da busca de atrações, em metros. Padrão: `5000`. | `5000` |
 
 ### Exemplo de `.env`
 
 ```env
-SECRET_KEY=django-insecure-chave-local
-DEBUG=True
-DATABASE_URL=sqlite:///db.sqlite3
-GOOGLE_PLACES_API_KEY=sua-chave-do-google
+DJANGO_SECRET_KEY=
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=
+DJANGO_CSRF_TRUSTED_ORIGINS=
+
+DATABASE_URL=
+
+GEOAPIFY_API_KEY=
+GEOAPIFY_TIMEOUT=5
+GEOAPIFY_CACHE_TTL=86400
+GEOAPIFY_RAIO_PADRAO_M=5000
 ```
+
+> O arquivo `.env.example` na raiz do projeto traz esse mesmo conteúdo, sem valores.
 
 > **Importante:** O arquivo `.env` não deve ser enviado ao GitHub.
 
@@ -611,7 +637,9 @@ Os testes deverão contemplar, entre outros:
 
 ## 11. Uso de inteligência artificial
 
-Este projeto utiliza ferramentas de inteligência artificial como apoio ao processo de desenvolvimento e documentação.
+Este projeto utilizou ferramentas de inteligência artificial como apoio pontual ao
+desenvolvimento. O uso está declarado abaixo de forma explícita, conforme a orientação
+da disciplina.
 
 ### Situação
 
@@ -619,34 +647,44 @@ Este projeto utiliza ferramentas de inteligência artificial como apoio ao proce
 
 ### Ferramentas utilizadas
 
-* Google Gemini.
+* Google Gemini;
+* Claude (Anthropic).
 
-### Finalidades
+### Onde a IA foi utilizada
 
-As ferramentas de IA foram utilizadas para:
+O uso ficou concentrado em duas frentes:
 
-* Auxiliar na estruturação da documentação;
-* Auxiliar na elaboração do contrato conceitual da API;
-* Auxiliar na elaboração de documentação em Markdown;
-* Gerar sugestões de layout e estilização;
-* Auxiliar na revisão e organização de textos técnicos;
+**1. Interface (front-end)**
+
+* Estilização e folha de estilos (`static/css/base.css`);
+* Estruturação dos templates HTML e organização visual das telas;
+* Aplicação da paleta e da tipografia definidas pela equipe na Fase 1;
+* Ajustes de responsividade e de estilos para impressão do relatório.
+
+**2. Pontos de maior complexidade técnica**
+
+* Camada de integração com a API externa Geoapify (tratamento de timeout,
+  indisponibilidade, cache e estratégia de fallback);
+* Configuração de implantação e de segurança (variáveis de ambiente, HTTPS,
+  cabeçalhos de segurança, arquivos de build);
+* Estruturação inicial da documentação técnica em Markdown.
+
+### O que foi feito pela equipe
+
+* Definição do problema, do escopo e das regras de negócio;
+* Modelagem de dados e desenho das entidades;
+* Implementação das views, formulários e regras de validação;
+* Definição do contrato da API e dos endpoints;
+* Escrita e revisão dos testes automatizados;
+* Execução e interpretação das análises de segurança;
+* Revisão, validação e testes de todo o código entregue.
 
 ### Responsabilidade da equipe
 
-A utilização de inteligência artificial não substitui a análise e validação dos integrantes do projeto.
-
-A equipe permanece responsável por:
-
-* Definir o problema;
-* Definir o escopo;
-* Definir as regras de negócio;
-* Validar os requisitos;
-* Avaliar as sugestões geradas;
-* Revisar o código;
-* Revisar a documentação;
-* Validar os artefatos entregues.
-
-A IA foi utilizada como ferramenta de apoio, e não como substituta da tomada de decisão técnica da equipe.
+A utilização de inteligência artificial não substitui a análise e a validação dos
+integrantes do projeto. Todo o código gerado com apoio de IA foi lido, revisado,
+testado e ajustado pela equipe, que é capaz de explicar seu funcionamento e responde
+integralmente pelo resultado entregue.
 
 ---
 
@@ -784,7 +822,7 @@ A implementação funcional será desenvolvida nas etapas seguintes.
 #### Sprint 3 — Viagens e atrações
 
 * [ ] Implementar CRUD de viagens.
-* [ ] Implementar integração com Google Places API.
+* [x] Implementar integração com a Geoapify Places API.
 * [ ] Implementar busca de atrações.
 * [ ] Implementar filtros por categoria.
 * [ ] Implementar cache.
@@ -836,8 +874,8 @@ Não é permitida a utilização comercial do projeto sem autorização dos resp
 2. **Django REST Framework**
    https://www.django-rest-framework.org/
 
-3. **Google Places API**
-   https://developers.google.com/maps/documentation/places/web-service
+3. **Geoapify Places API**
+   https://apidocs.geoapify.com/docs/places/
 
 4. **Python**
    https://www.python.org/
@@ -869,8 +907,9 @@ docs/
 
 Principais documentos:
 
-* [Visão geral e escopo](docs/visao-geral/visao_geral_e_escopo.md)
-* [Requisitos e regras de negócio](docs/requisitos/requisitos_e_regras_de_negocio.md)
+* [Documento de visão](docs/visao/documento_de_visao.md)
+* [Especificação de casos de uso](docs/casos-de-uso/especificacao_casos_de_uso.md)
+* [Arquitetura](docs/arquitetura/arquitetura.md)
 * [Modelo de dados](docs/banco-de-dados/modelo_de_dados.md)
 * [Contrato e integração da API](docs/api/contrato_e_integracao_api.md)
 * [Protótipos e identidade visual](docs/prototipos/prototipos_e_identidade_visual.md)

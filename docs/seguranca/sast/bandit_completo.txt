@@ -1,0 +1,89 @@
+Run started:2026-12-11 00:33:34.301092+00:00
+
+Test results:
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha-forte-123'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: .\viagens\tests\test_api_viagens.py:16:19
+15	        self.ana = Usuario.objects.create_user(
+16	            username="ana", email="ana@exemplo.com", password="senha-forte-123"
+17	        )
+18	        self.bruno = Usuario.objects.create_user(
+19	            username="bruno", email="bruno@exemplo.com", password="senha-forte-123"
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha-forte-123'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: .\viagens\tests\test_api_viagens.py:19:21
+18	        self.bruno = Usuario.objects.create_user(
+19	            username="bruno", email="bruno@exemplo.com", password="senha-forte-123"
+20	        )
+21	        self.museu = Categoria.objects.create(
+22	            nome="Museu", slug="museu", custo_medio=Decimal("50.00")
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha12345'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: .\viagens\tests\test_views_web.py:17:23
+16	        self.usuario = Usuario.objects.create_user(
+17	            username="ana", email="ana@teste.com", password="senha12345"
+18	        )
+19	        self.outro = Usuario.objects.create_user(
+20	            username="bob", email="bob@teste.com", password="senha12345"
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha12345'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: .\viagens\tests\test_views_web.py:20:21
+19	        self.outro = Usuario.objects.create_user(
+20	            username="bob", email="bob@teste.com", password="senha12345"
+21	        )
+22	        self.categoria = Categoria.objects.create(
+23	            nome="Museu",
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha12345'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: .\viagens\tests\test_views_web.py:36:8
+35	        )
+36	        self.client.login(username="ana", password="senha12345")
+37	
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha12345'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: .\viagens\tests\test_views_web.py:64:8
+63	        self.client.logout()
+64	        self.client.login(username="bob", password="senha12345")
+65	        resposta = self.client.get(reverse("viagens:detalhe", args=[self.viagem.pk]))
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 1596
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 6
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 6
+		High: 0
+Files skipped (0):
