@@ -107,6 +107,10 @@ def detalhe(request, pk):
     return render(request, "viagens/detalhe.html", contexto)
 
 
+def _numero(valor, padrao):
+    return (valor or padrao).replace(",", ".")
+
+
 @login_required
 def adicionar_atracao(request, pk):
     viagem = get_object_or_404(Viagem, pk=pk, usuario=request.user)
@@ -118,8 +122,8 @@ def adicionar_atracao(request, pk):
             categoria=categoria,
             nome=request.POST.get("nome", "")[:255],
             endereco=request.POST.get("endereco", "")[:255],
-            custo_estimado=request.POST.get("custo_estimado") or 0,
-            tempo_estimado_horas=request.POST.get("tempo_estimado_horas") or 1,
+            custo_estimado=_numero(request.POST.get("custo_estimado"), "0"),
+            tempo_estimado_horas=_numero(request.POST.get("tempo_estimado_horas"), "1"),
             api_external_id=request.POST.get("api_external_id", "")[:255],
         )
         messages.success(request, "Atração adicionada ao roteiro.")

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load l10n %}
 
 {% block titulo %}{{ viagem.destino }} &middot; fast Traveller{% endblock %}
 
@@ -115,8 +116,8 @@
                 <input type="hidden" name="nome" value="{{ sugestao.nome }}">
                 <input type="hidden" name="endereco" value="{{ sugestao.endereco }}">
                 <input type="hidden" name="categoria" value="{{ sugestao.categoria }}">
-                <input type="hidden" name="custo_estimado" value="{{ sugestao.custo_estimado }}">
-                <input type="hidden" name="tempo_estimado_horas" value="{{ sugestao.tempo_estimado_horas }}">
+                <input type="hidden" name="custo_estimado" value="{{ sugestao.custo_estimado|unlocalize }}">
+                <input type="hidden" name="tempo_estimado_horas" value="{{ sugestao.tempo_estimado_horas|unlocalize }}">
                 <input type="hidden" name="api_external_id" value="{{ sugestao.api_external_id }}">
                 <button type="submit" class="btn btn--acao">Adicionar</button>
               </form>

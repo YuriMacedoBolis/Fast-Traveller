@@ -165,3 +165,36 @@ class ViagemWebTests(TestCase):
         resposta = self.client.get(reverse("viagens:detalhe", args=[self.viagem.pk]))
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "encontramos esse destino")
+
+    @patch("viagens.services.sugestoes.buscar_lugares")
+    @patch("viagens.services.sugestoes.geocodificar")
+    def test_adicionar_atracao_usando_os_valores_do_formulario(self, geo, lugares):
+        import re
+
+        geo.return_value = {"lat": -12.97, "lon": -38.50}
+        lugares.return_value = [
+            {
+                "nome": "Museu de Arte da Bahia",
+                "endereco": "Salvador",
+                "categorias": ["entertainment.museum"],
+                "api_external_id": "abc123",
+                "distancia": 500,
+            }
+        ]
+        pagina = self.client.get(
+            reverse("viagens:detalhe", args=[self.viagem.pk])
+        ).content.decode("utf-8")
+
+        campos = dict(
+            re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)"', pagina)
+        )
+        self.assertIn("custo_estimado", campos)
+
+        self.client.post(
+            reverse("viagens:adicionar_atracao", args=[self.viagem.pk]), campos
+        )
+
+        atracao = self.viagem.atracoes.first()
+        self.assertIsNotNone(atracao)
+        self.assertEqual(atracao.nome, "Museu de Arte da Bahia")
+        self.assertEqual(atracao.custo_estimado, Decimal("30.00"))
