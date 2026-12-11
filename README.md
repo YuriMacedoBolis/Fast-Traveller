@@ -527,13 +527,29 @@ copy .env.example .env
 
 Depois, preencha as variáveis necessárias.
 
-### 8.5 Executar as migrações
+### 8.5 Preparar o banco de dados
+
+Se `DATABASE_URL` ficar vazia no `.env`, o projeto usa SQLite local e não é
+necessário instalar nenhum banco.
 
 ```bash
 python manage.py migrate
+python manage.py createcachetable
+python manage.py seed_categorias
 ```
 
-### 8.6 Executar o servidor
+O `createcachetable` cria a tabela usada pelo cache das consultas à API externa, e
+o `seed_categorias` cadastra as categorias de atrações (museu, parque, gastronomia
+e outras) com suas estimativas de custo e tempo. **Sem esses dois comandos a busca
+de atrações não funciona.**
+
+### 8.6 Criar um usuário administrador (opcional)
+
+```bash
+python manage.py createsuperuser
+```
+
+### 8.7 Executar o servidor
 
 ```bash
 python manage.py runserver
