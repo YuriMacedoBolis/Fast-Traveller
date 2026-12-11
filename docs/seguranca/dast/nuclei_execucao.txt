@@ -1,0 +1,6 @@
+[0:20:30] | Templates: 11734 | Hosts: 1 | RPS: 16 | Matched: 16 | Errors: 67 | Requests: 20761/21762 (95%)
+[0:21:00] | Templates: 11734 | Hosts: 1 | RPS: 16 | Matched: 16 | Errors: 69 | Requests: 21211/21762 (97%)
+[0:21:28] | Templates: 11734 | Hosts: 1 | RPS: 16 | Matched: 20 | Errors: 69 | Requests: 21553/21762 (99%)
+[INF] Scan completed in 21m. 20 matches found.
+[INF] HTTP connections: 14553 total, 6949 new, 7604 reused (52.3%)
+[0:21:29] | Templates: 11734 | Hosts: 1 | RPS: 16 | Matched: 20 | Errors: 69 | Requests: 21553/21762 (99%)

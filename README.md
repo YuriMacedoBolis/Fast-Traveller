@@ -19,10 +19,10 @@ externa ativa, testes automatizados e análise de segurança executada.
 
 | Item | Endereço |
 | :--- | :--- |
-| Aplicação publicada | _a preencher após a publicação_ |
-| Documentação da API (Swagger) | _a preencher_ `/api/docs/` |
-| Documentação da API (Redoc) | _a preencher_ `/api/redoc/` |
-| Esquema OpenAPI | _a preencher_ `/api/schema/` |
+| Aplicação publicada | https://fasttraveller.onrender.com |
+| Documentação da API (Swagger) | https://fasttraveller.onrender.com/api/docs/ |
+| Documentação da API (Redoc) | https://fasttraveller.onrender.com/api/redoc/ |
+| Esquema OpenAPI | https://fasttraveller.onrender.com/api/schema/ |
 | Relatórios de segurança | [`docs/seguranca/`](docs/seguranca/) |
 
 **Conta de demonstração:** usuário `demo`, senha `demo12345`.
@@ -460,8 +460,8 @@ A estrutura planejada do projeto é:
 
 | Nome            | Matrícula   | Função no projeto                          |
 | :-------------- | :---------- | :----------------------------------------- |
-| Yuri Macedo Bolis | [MATRÍCULA] | Backend, API REST e integração externa     |
-| Vinicius Machado  | [MATRÍCULA] | Front-end, relatório, deploy e segurança   |
+| Yuri Macedo Bolis | 22500976 | Backend, API REST e integração externa     |
+| Vinicius Machado  | 22552502 | Front-end, relatório, deploy e segurança   |
 
 **Professor responsável:** Felippe Pires Ferreira
 
@@ -792,66 +792,45 @@ refactor: reorganiza servico de integracao externa
 
 ## 14. Limitações e próximos passos
 
-### Limitações atuais
+### Situação atual
 
-Na primeira entrega, o projeto encontra-se principalmente na etapa de:
+A aplicação está implementada, publicada e em funcionamento. Foram entregues:
 
-* Análise;
-* Definição do escopo;
-* Levantamento de requisitos;
-* Modelagem;
-* Arquitetura;
-* Prototipação;
-* Planejamento.
+* [x] Projeto Django estruturado em três aplicações (`core`, `contas`, `viagens`);
+* [x] Cadastro, login e logout com usuário customizado e e-mail único;
+* [x] CRUD completo de viagens, com validação no servidor;
+* [x] Busca por destino, data de início e orçamento mínimo;
+* [x] Integração com a Geoapify Places API (geocodificação e busca de atrações);
+* [x] Cache das consultas externas com validade de 24 horas;
+* [x] Tratamento de timeout, indisponibilidade e limite de requisições da API externa;
+* [x] Fallback para dados locais quando o serviço externo falha;
+* [x] Montagem do roteiro com seleção de atrações por categoria;
+* [x] Cálculo de custo total, saldo restante e tempo estimado;
+* [x] Relatório com gastos por categoria, impressão e exportação em CSV;
+* [x] API REST própria documentada em OpenAPI (Swagger e Redoc);
+* [x] Controle de acesso por usuário em todas as telas e endpoints;
+* [x] 25 testes automatizados cobrindo os fluxos críticos;
+* [x] Análise SAST executada, com correções aplicadas e reteste;
+* [x] Publicação com HTTPS, configurações de produção e segredos em variáveis de ambiente.
 
-A implementação funcional será desenvolvida nas etapas seguintes.
+### Limitações conhecidas
 
-### Roadmap
-
-#### Sprint 2 — Estrutura e autenticação
-
-* [ ] Inicializar projeto Django.
-* [ ] Configurar banco de dados.
-* [ ] Criar estrutura das aplicações.
-* [ ] Implementar cadastro de usuários.
-* [ ] Implementar login.
-* [ ] Implementar logout.
-* [ ] Criar estrutura inicial da API.
-* [ ] Criar modelos de viagem.
-
-#### Sprint 3 — Viagens e atrações
-
-* [ ] Implementar CRUD de viagens.
-* [x] Implementar integração com a Geoapify Places API.
-* [ ] Implementar busca de atrações.
-* [ ] Implementar filtros por categoria.
-* [ ] Implementar cache.
-* [ ] Implementar tratamento de erros da API externa.
-* [ ] Implementar seleção de atrações.
-
-#### Sprint 4 — Roteiro e orçamento
-
-* [ ] Implementar montagem do roteiro.
-* [ ] Implementar cálculo de custos.
-* [ ] Implementar cálculo do saldo restante.
-* [ ] Implementar relatório financeiro.
-* [ ] Finalizar integração entre frontend e backend.
-* [ ] Executar testes.
-* [ ] Corrigir problemas identificados.
-* [ ] Preparar versão final para apresentação.
+* **Custo das atrações é estimado.** A Geoapify não fornece preços. O sistema usa um
+  valor médio por categoria, armazenado no banco e editável pelo administrador. Os
+  valores são sempre apresentados como estimativa.
+* **Hospedagem em plano gratuito.** O serviço hiberna após cerca de 15 minutos sem
+  acesso, e a primeira requisição seguinte pode levar até 50 segundos.
+* **Sem ordenação geográfica do roteiro.** As atrações são listadas na ordem em que
+  foram adicionadas, sem cálculo de deslocamento entre elas.
+* **Sem Content-Security-Policy.** Avaliado na análise dinâmica e registrado como
+  risco aceito, conforme `docs/seguranca/`.
 
 ### Evolução futura
 
-Após a implementação do MVP, poderão ser consideradas novas funcionalidades, como:
-
-* Geolocalização do usuário;
-* Cálculo de distância entre atrações;
-* Otimização da ordem das atrações;
+* Geolocalização do usuário e cálculo de distância entre atrações;
+* Otimização da ordem de visitação e previsão de tempo de deslocamento;
 * Integração com mapas;
-* Previsão de tempo de deslocamento;
-* Recomendações personalizadas;
-* Compartilhamento de roteiros;
-* Exportação do roteiro;
+* Compartilhamento de roteiros entre usuários;
 * Aplicativo mobile.
 
 ---

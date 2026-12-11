@@ -1,0 +1,20 @@
+[wildcard-dns-detect] [dns] [info] 3NJ5Uyn1TbvUhLGN0ftxLoPlO8R-3NJ5Uyn1TbvUhLGN0ftxLoPlO8R.fasttraveller.onrender.com ["216.24.57.16","216.24.57.18"]
+[swagger-api] [http] [info] https://fasttraveller.onrender.com/api/docs/ [paths="/api/docs/"]
+[waf-detect:cloudflare] [http] [info] https://fasttraveller.onrender.com
+[waf-detect:apachegeneric] [http] [info] https://fasttraveller.onrender.com
+[tls-version] [ssl] [info] fasttraveller.onrender.com:443 ["tls12"]
+[tls-version] [ssl] [info] fasttraveller.onrender.com:443 ["tls13"]
+[missing-sri] [http] [info] https://fasttraveller.onrender.com/ ["https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"]
+[gunicorn-detect] [http] [info] https://fasttraveller.onrender.com ["cloudflare"]
+[http-missing-security-headers:x-permitted-cross-domain-policies] [http] [info] https://fasttraveller.onrender.com
+[http-missing-security-headers:cross-origin-embedder-policy] [http] [info] https://fasttraveller.onrender.com
+[http-missing-security-headers:cross-origin-resource-policy] [http] [info] https://fasttraveller.onrender.com
+[http-missing-security-headers:content-security-policy] [http] [info] https://fasttraveller.onrender.com
+[http-missing-security-headers:permissions-policy] [http] [info] https://fasttraveller.onrender.com
+[options-method] [http] [info] https://fasttraveller.onrender.com ["GET, HEAD, OPTIONS"]
+[tech-detect:google-font-api] [http] [info] https://fasttraveller.onrender.com
+[tech-detect:cloudflare] [http] [info] https://fasttraveller.onrender.com
+[dns-saas-service-detection] [dns] [info] fasttraveller.onrender.com ["gcp-us-west1-1.origin.onrender.com"]
+[ssl-issuer] [ssl] [info] fasttraveller.onrender.com:443 ["Google Trust Services"]
+[ssl-dns-names] [ssl] [info] fasttraveller.onrender.com:443 ["onrender.com","*.onrender.com"]
+[wildcard-tls] [ssl] [info] fasttraveller.onrender.com:443 ["CN: onrender.com","SAN: [onrender.com *.onrender.com]"]

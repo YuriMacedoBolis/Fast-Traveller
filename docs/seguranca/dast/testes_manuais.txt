@@ -1,0 +1,51 @@
+Fast Traveller - Testes dinamicos manuais
+Alvo: https://fasttraveller.onrender.com
+Data: 10/12/2026 22:25
+======================================================================
+
+[1] CABECALHOS DE SEGURANCA
+  strict-transport-security        max-age=31536000; includeSubDomains; preload
+  x-content-type-options           nosniff
+  x-frame-options                  DENY
+  referrer-policy                  same-origin
+  cross-origin-opener-policy       same-origin
+  content-security-policy          AUSENTE
+
+[2] REDIRECIONAMENTO HTTP -> HTTPS
+  status 301 -> https://fasttraveller.onrender.com/login/
+
+[3] EXPOSICAO DE DEBUG
+  404 retorna stacktrace: False
+
+[4] CONTROLE DE ACESSO - ROTAS SEM AUTENTICACAO
+  /viagens/                  302 (protegido)
+  /viagens/1/                302 (protegido)
+  /viagens/nova/             302 (protegido)
+  /viagens/1/relatorio/      302 (protegido)
+  /api/v1/viagens/           403 (protegido)
+
+[5] CONTROLE DE ACESSO HORIZONTAL (IDOR)
+  usuario A abrindo viagem do usuario B: 404 (404 = nao vaza existencia)
+  mesma tentativa pela API REST:          404
+
+[6] XSS REFLETIDO
+  payload sem escape no HTML: False
+  payload escapado:           True
+
+[7] INJECAO SQL
+  status 200 | erro de banco exposto: False
+
+[8] PROTECAO CSRF
+  POST sem token CSRF: 403 (403 = bloqueado)
+
+[9] ATRIBUTOS DO COOKIE DE SESSAO
+  Secure=True HttpOnly=True
+
+[10] METODOS HTTP
+  TRACE   405
+  PUT     403
+  DELETE  403
+
+[11] ENUMERACAO DE USUARIOS NO LOGIN
+  mensagem generica p/ usuario existente:   True
+  mensagem generica p/ usuario inexistente: True
