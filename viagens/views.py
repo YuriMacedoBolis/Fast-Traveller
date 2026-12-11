@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from viagens.forms import ViagemForm
 from viagens.models import AtracaoViagem, Categoria, Viagem
+from viagens.services.geoapify import DestinoNaoEncontrado
 from viagens.services.sugestoes import calcular_relatorio, obter_sugestoes
 
 
@@ -89,7 +90,10 @@ def detalhe(request, pk):
     categorias = Categoria.objects.all()
     selecionadas = request.GET.getlist("categoria")
 
-    resultado = obter_sugestoes(viagem, selecionadas)
+    try:
+        resultado = obter_sugestoes(viagem, selecionadas)
+    except DestinoNaoEncontrado as erro:
+        resultado = {"fonte": "local", "sugestoes": [], "aviso": str(erro)}
 
     contexto = {
         "viagem": viagem,

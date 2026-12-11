@@ -156,3 +156,12 @@ class ViagemWebTests(TestCase):
     def test_excluir_viagem(self):
         self.client.post(reverse("viagens:excluir", args=[self.viagem.pk]))
         self.assertFalse(Viagem.objects.filter(pk=self.viagem.pk).exists())
+
+    @patch("viagens.services.sugestoes.geocodificar")
+    def test_detalhe_com_destino_nao_encontrado_nao_quebra(self, geo):
+        from viagens.services.geoapify import DestinoNaoEncontrado
+
+        geo.side_effect = DestinoNaoEncontrado("Não encontramos esse destino.")
+        resposta = self.client.get(reverse("viagens:detalhe", args=[self.viagem.pk]))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "encontramos esse destino")

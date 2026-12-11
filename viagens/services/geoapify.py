@@ -64,7 +64,6 @@ def geocodificar(destino):
             "type": "city",
             "lang": "pt",
             "limit": 1,
-            "filter": "countrycode:br",
             "format": "json",
         },
     )
